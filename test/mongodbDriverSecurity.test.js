@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const dns = require('node:dns');
 const path = require('node:path');
 const { createRequire } = require('node:module');
+const semver = require('semver');
 
 // Exercise the actual driver selected by both application and isolated-test consumers.
 for (const consumer of ['mongoose', 'mongodb-memory-server-core']) {
@@ -12,6 +13,11 @@ for (const consumer of ['mongoose', 'mongodb-memory-server-core']) {
     const { parseOptions, resolveSRVRecord } = require(path.join(root, 'lib/connection_string'));
     const { resolveTimeoutOptions } = require(path.join(root, 'lib/utils'));
     const { TimeoutContext } = require(path.join(root, 'lib/timeout'));
+
+    test(`${consumer} resolves a driver with the OIDC security fix`, () => {
+        const { version } = fromConsumer('mongodb/package.json');
+        assert.ok(semver.gte(version, '7.9.0'), `${consumer} resolved mongodb ${version}`);
+    });
 
     function mockDns(t, name) {
         t.mock.method(dns.promises, 'resolve', async (query, type) => {
