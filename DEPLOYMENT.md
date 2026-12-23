@@ -4,13 +4,13 @@ Stand: 5. September 2026. Quelle: `https://github.com/Nee200/note-backend.git`. 
 
 ## Installation und Start
 
-- Runtime: Node.js **24.22.1 oder eine neuere 24.x-Version**; Produktionsstart mit älterer oder anderer Hauptversion wird abgewiesen.
+- Empfohlene Runtime: Node.js **24.24.0 oder eine neuere 24.x-Version**. Die bestehende Startprüfung lehnt andere Hauptversionen und Versionen vor 24.22.1 ab; sie erzwingt den neuen Sicherheitsstand noch nicht.
 - Installationsbefehl: `npm ci --omit=dev`.
 - Startbefehl: `node server.js`.
 - Readiness im Hosting: `/ready`; `/health` bestätigt den laufenden Prozess und enthält den DB-Verbindungsstatus.
 - Beim Start werden Modellindizes initialisiert, bevor der HTTP-Port geöffnet wird. Ein Indexfehler muss behoben werden; nicht durch Abschalten der Eindeutigkeitsregeln umgehen.
 
-In Render ausdrücklich `NODE_VERSION=24.22.1` setzen. Eine bereits konfigurierte Variable hat Vorrang vor `.node-version` und `package.json`. Das entspricht der [Render-Dokumentation zur Node-Version](https://render.com/docs/node-version).
+In Render ausdrücklich `NODE_VERSION=24.24.0` setzen. Eine bereits konfigurierte Variable hat Vorrang vor `.node-version` und `package.json`. Das entspricht der [Render-Dokumentation zur Node-Version](https://render.com/docs/node-version).
 
 ## Produktionskonfiguration
 
@@ -89,7 +89,7 @@ Die Kategorie `car-fragrance` des bestehenden Autoduft-Katalogs bleibt gültig; 
 
 ## Wartung und Rückweg
 
-Sicherheitsstand vom 21. Oktober 2026: Node.js 24.22.1 ist der Mindeststand. Vor dem Deployment muss die Render-Variable `NODE_VERSION` auf 24.22.1 gesetzt sein, da sie die Repository-Vorgabe überschreibt. Tests und CI nutzen MongoDB 8.0.34.
+Sicherheitsstand vom 9. Dezember 2026: Vor dem Deployment muss die Render-Variable `NODE_VERSION` auf 24.24.0 gesetzt sein, da sie die Repository-Vorgabe überschreibt. Tests und CI nutzen MongoDB 8.0.38.
 
 Neue Kundenkonten entstehen erst nach einem E-Mail-Link und dem anschließenden Setzen des Passworts über `/api/register/confirm`. `/api/register` beantwortet jede gültige Adresse gleich und stellt keine Sitzung aus. Die zusätzliche Collection `registrationrequests` speichert nur Token-Hashes; abgelaufene Einträge werden per TTL-Index entfernt. Bestehende Konten und ihr Verifizierungs-/Passwortreset-Ablauf bleiben erhalten. Das Frontend muss den neuen Registrierungsablauf enthalten.
 
