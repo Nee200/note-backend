@@ -14,6 +14,10 @@ const tarBackport = {
     name: 'tar', original: '7.5.22', version: '7.5.24', report: 'note-security-tar.json',
     integrity: 'sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w=='
 };
+const parserBackport = {
+    name: 'postcss-selector-parser', original: '7.1.6', version: '7.1.8', report: 'note-security-parser.json',
+    integrity: 'sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew=='
+};
 const readJson = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 function child(parent, name) {
     const result = path.resolve(parent, name);
@@ -62,7 +66,14 @@ async function installBackport(npmRoot, { name, original, version, report, integ
         const after = await readJson(path.join(staged, 'package.json'));
         assert.equal(after.name, name);
         assert.equal(after.version, version);
-        assert.deepEqual(after.dependencies, before.dependencies, 'The backport must not change dependency ranges');
+        if (name === 'postcss-selector-parser') {
+            // 7.1.8 removes cssesc. No new dependency or range change is allowed.
+            const expected = { 'util-deprecate': '^1.0.2' };
+            assert.deepEqual(before.dependencies, before.version === original ? { ...expected, cssesc: '^3.0.0' } : expected);
+            assert.deepEqual(after.dependencies, expected);
+        } else {
+            assert.deepEqual(after.dependencies, before.dependencies, 'The backport must not change dependency ranges');
+        }
         const semver = fromNpm('semver');
         for (const [name, range] of Object.entries(after.dependencies)) assert.ok(semver.satisfies(fromNpm(name + '/package.json').version, range), name + ' does not meet the backport requirements');
         // Both rename targets are direct children of the verified npm node_modules.
@@ -88,6 +99,7 @@ async function patch(npmRoot) {
     return { status: 'patched', npm: result.npm, previousGlob: result.before, glob: result.after, checks: result.checks };
 }
 const patchTar = npmRoot => installBackport(npmRoot, tarBackport);
+const patchParser = npmRoot => installBackport(npmRoot, parserBackport);
 if (require.main === module) (async () => {
     // Only the npm bundled with the running Node distribution is a CLI target.
     // CI and Cloudflare first install the pinned npm into that private prefix.
@@ -97,6 +109,7 @@ if (require.main === module) (async () => {
     const npmRoot = await fs.realpath(target);
     const glob = await patch(npmRoot);
     const tar = await patchTar(npmRoot);
-    console.log(JSON.stringify({ ...glob, tar }));
+    const parser = await patchParser(npmRoot);
+    console.log(JSON.stringify({ ...glob, tar, parser }));
 })().catch(error => { console.error(JSON.stringify({ name: error.name, code: error.code, message: error.message, actual: error.actual, expected: error.expected })); process.exitCode = 1; });
-module.exports = { patch, patchTar, verify };
+module.exports = { patch, patchTar, patchParser, verify };
