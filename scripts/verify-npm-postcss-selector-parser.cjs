@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const local = require('node:module').createRequire(path.join(process.cwd(), 'package.json'));
+const parser = local('postcss-selector-parser');
+const version = local('postcss-selector-parser/package.json').version;
+assert.equal(version, '7.1.8');
+const selector = 'main > .item[data-id="123"]:not(.disabled), #cart';
+const root = parser().astSync(selector);
+assert.equal(root.nodes.length, 2);
+assert.equal(root.toString(), selector);
+assert.throws(() => parser().astSync('[unclosed'));
+console.log(JSON.stringify({ version, roundTrip: true, invalidRejected: true }));
